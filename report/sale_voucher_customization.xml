@@ -1,0 +1,147 @@
+<?xml version = "1.0" encoding = "UTF-8"?>
+<odoo>
+    <record id = "sale_voucher_customization" model = "report.paperformat">
+        <field name = "name">A5 - Statement</field>
+        <field name = "format">A5</field>
+        <field name = "default" eval = "True"/>
+        <field name = "page_height">0</field>
+        <field name = "page_width">0</field>
+        <field name = "orientation">Portrait</field>
+        <field name = "margin_top">45</field>
+        <field name = "margin_bottom">15</field>
+        <field name = "margin_left">7</field>
+        <field name = "margin_right">7</field>
+        <field name = "header_line" eval = "True"/>
+        <field name = "header_spacing">40</field>
+        <field name = "dpi">90</field>
+    </record>
+
+    <record id = "action_sale_voucher_customization" model = "ir.actions.report">
+        <field name = "name">Sale Voucher Report</field>
+        <field name = "model">sale.order</field>
+        <field name = "report_type">qweb-pdf</field>
+        <field name = "report_name">furniture.sale_template</field>
+        <field name = "report_file">furniture.sale_template</field>
+        <field name = "print_report_name">'Voucher - %s' % (object.name)</field>
+        <field name = "attachment"/>
+        <field name = "binding_model_id" ref = "sale.model_sale_order"/>
+        <field name = "binding_type">report</field>
+        <field name = "paperformat_id" ref = "sale_voucher_customization"/>
+    </record>
+
+    <template id="sale_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h6 style="background-color: #e4e6e6; width: 40%; padding-left: 20px; padding-top:4px;">Sale Voucher: <span t-field="doc.name"/></h6>
+                        <div class="row mt30 justify-content-between" style="margin-bottom: 35px !important;">
+                            <div class="col-auto" style="padding-left: 20px;">
+                                <strong>Customer:</strong>
+                                <p t-field="doc.partner_id.name"/>
+                            </div>
+                            <div class="col-auto text-end">
+                                <strong>Order Date:</strong>
+                                <p t-field="doc.date_order" t-options='{"widget": "date"}'/>
+                            </div>
+                        </div>
+                        
+                        <table class="table table-sm o_main_table mt12" style="border-collapse: collapse;">
+                            <thead style="border-bottom: none !important;">
+                                <tr style="border:0px solid #d1cfcf;">
+                                    <th colspan="1" style="border:0px solid #d1cfcf; background-color: #e4e6e6; padding-left: 20px; width: 55%;">Description</th>
+                                    <th colspan="1" class="text-left" style="border:0px solid #d1cfcf; background-color: #e4e6e6; width: 15%;">Qty</th>
+                                    <th colspan="1" class="text-let" style="border:0px solid #d1cfcf; background-color: #e4e6e6; width: 15%;">Unit Cost</th>
+                                    <th colspan="1" class="text-left" style="border:0px solid #d1cfcf; background-color: #e4e6e6; width: 15%;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.order_line" t-as="line">
+                                    <td style="border:0px solid #fbfafa; padding-left: 20px;"><span t-field="line.name"/></td>
+                                    <td class="text-left" style="border:0px solid #fbfafa;"><span t-field="line.product_uom_qty"/></td>
+                                    <td class="text-left" style="border:0px solid #fbfafa;"><span t-field="line.price_unit"/></td>
+                                    <td class="text-left" style="border:0px solid #fbfafa;"><span t-field="line.price_subtotal"/></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="4" style="border:0px solid #fafbfb; width:100%">
+                                        <span style="display: inline-block; width:100%; border-bottom:1px solid #e4e6e6"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="1" style="border:0px solid #fbfafa; width:55%;"></td>
+                                    <td colspan="2" style="border:0px solid #fbfafa;text-align:left; width:30%">
+                                        <div>Sub Total</div>        
+                                    </td>
+                                    <td colspan="1" style="border:0px solid #fbfafa;text-align:left; width:15%">
+                                        <div style = "font-weight:normal;">
+                                            <t t-esc = "doc.amount_total" t-options='{"widget":"monetary","display_currency":doc.currency_id}'/>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="1" style="border:0px solid #fbfafa; width:55%;"></td>
+                                    <td colspan="2" style="border:0px solid #fbfafa; text-align:left; width:30%;">
+                                        <div>Tax</div>
+                                    </td>
+                                    <td colspan="1" style="border:0px solid #fbfafa; text-align:left; width:15%">
+                                        <t t-esc = "doc.amount_tax" 
+                                        t-options='{"widget":"monetary","display_currency":doc.currency_id}'/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="1" style="border:0px solid #fafbfb; width:55%"></td>
+                                    <td colspan="3" style="border:0px solid #fafbfb; width:45%">
+                                        <span style="display:inline-block; width:100%; border-bottom:1px solid #e4e6e6;"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="1" style="border:0px solid #fafbfb; width:55%"></td>
+                                    <td colspan="2" style="border:0px solid #fafbfb; width:30%; text-align:left;">
+                                        <div>Total</div>
+                                    </td>
+                                    <td colspan="1" style="border:0px solid #fafbfb; text-align:left; width:15%">
+                                        <t t-esc="doc.amount_total" 
+                                        t-options='{"widget":"monetary","display_currency":doc.currency_id}'/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="4" style="border:0px solid #fafbfb; width:100%;">
+                                        <span style="display:inline-block; width:100%; border-bottom:1px solid #e4e6e6;"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="4" style="border:0px solid #fafbfb; width:100%;">
+                                        <div class="col-12 text-center text-muted" style="font-size: 11px;">
+                                        Thank you for choosing <strong t-out="res_company.name"/>! 
+                                        For support, contact us at <strong t-out="res_company.email"/>.
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- <template id="sale_template_layout_extension" inherit_id="web.external_layout_standard"> 
+        <xpath expr="//div[@class='header']" position="inside">
+            <div class="row">
+                <div class="col-12 text-center text-muted" style="font-size: 10px; border-bottom: 1px dashed #ccc; padding-bottom: 5px;">
+                    <strong>CONFIDENTIALITY NOTICE:</strong> This document contains legally privileged information.
+                </div>
+            </div>
+        </xpath>
+
+        <xpath expr="//div[@class='footer']" position="inside">
+            <div class="row mt-2">
+                <div class="col-12 text-center text-muted" style="font-size: 11px;">
+                    Thank you for choosing <t t-out="res_company.name"/>! 
+                    For support, contact us at <t t-out="res_company.email"/>.
+                </div>
+            </div>
+        </xpath>
+
+    </template> -->
+</odoo>
